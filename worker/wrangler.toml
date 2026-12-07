@@ -1,0 +1,78 @@
+name = "open-brain-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+
+# supabase-js pulls a few Node built-ins (events, stream shims) at import time;
+# nodejs_compat provides them on the Workers runtime. Matches the standard
+# supabase-js-on-Workers setup.
+compatibility_flags = ["nodejs_compat"]
+
+# Disable the default `open-brain-mcp.davetza.workers.dev` URL. Worker is only
+# reachable via the custom domain — closes the back-door route by which a
+# .workers.dev URL could be discovered and bypass DNS/zone-level controls.
+# (Same posture as actual-mcp / hmrc-mcp.)
+workers_dev = false
+
+# Custom domain on the example.com zone. Wrangler creates the DNS record
+# automatically on first deploy with this binding.
+# OAuth-protected MCP endpoint: https://open-brain-mcp.example.com/mcp
+routes = [
+  { pattern = "open-brain-mcp.example.com", custom_domain = true },
+]
+
+[vars]
+# Public host used for logs / health page. The oauth-provider library derives
+# its own issuer URL from the request, not from here.
+WORKER_PUBLIC_HOST = "open-brain-mcp.example.com"
+
+# Weekly digest email (Resend). example.com is a Resend-verified sending domain.
+MAIL_FROM = "brain@example.com"
+MAIL_TO = "you@example.com"
+
+# Scope enforcement for LEGACY tokens (issued before the granted scope was
+# persisted into token props — they carry no scope array). "false" = fail open
+# for those tokens (logged) so the existing claude.ai grant keeps working;
+# flip to "true" once all clients have re-consented, after which scope-less
+# tokens are denied write tools. New tokens are always enforced strictly.
+SCOPE_FAIL_CLOSED = "true"
+
+# ── KV ──────────────────────────────────────────────────────────────────────
+# OAUTH_KV: REQUIRED by @cloudflare/workers-oauth-provider. Holds issued access
+# tokens, refresh tokens, registered clients, PKCE state. The library expects
+# exactly this binding name. Create a FRESH namespace for this worker — never
+# reuse another worker's:
+#   wrangler kv namespace create OAUTH_KV
+# then paste the returned id below.
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# R2 bucket for nightly brain backups (dated JSON dumps of the thoughts table).
+[[r2_buckets]]
+binding = "BACKUP_BUCKET"
+bucket_name = "open-brain-backups"
+
+# Cron: nightly backup at 03:15 UTC. Also runs the weekly digest on Mondays
+# (the scheduled handler branches on the cron expression).
+[triggers]
+crons = ["15 3 * * *", "0 7 * * 1"]
+
+# ── Rate limit (optional but recommended) ───────────────────────────────────
+# DCR (POST /oauth/register) is unauthenticated by spec (RFC 7591). This limits
+# it to 10/min/IP so an attacker can't flood OAUTH_KV with junk clients. The
+# code fails OPEN and also no-ops if this binding is absent. House syntax
+# ([[unsafe.bindings]] type=ratelimit) matches actual-mcp / hmrc-mcp.
+[[unsafe.bindings]]
+name = "DCR_RATELIMIT"
+type = "ratelimit"
+namespace_id = "9201"
+simple = { limit = 10, period = 60 }
+
+# ── Secrets (set via `wrangler secret put`, sourced from 1Password) ──────────
+# NEVER put values here. Set each with, e.g.:
+#   op read "op://<vault>/open-brain-mcp/ADMIN_SECRET" | wrangler secret put ADMIN_SECRET
+#
+#   ADMIN_SECRET               — pre-shared secret gating /authorize consent
+#   SUPABASE_URL               — https://YOUR_PROJECT_REF.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY  — Supabase service role key (server-side only)
+#   OPENROUTER_API_KEY         — OpenRouter key for embeddings + classification

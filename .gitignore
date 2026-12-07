@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+
+# Supabase local/link state (relink with `supabase link` after clone)
+supabase/.temp/
+supabase/.branches/
+
+# Secrets — never commit. All secrets live in the Supabase dashboard (Deno.env)
+# and/or 1Password. There should be no secret material in this repo.
+.env
+.env.*
+*.secret
+*.key
+
+# Node / tooling
+node_modules/
+
+# tsc emit used only by `npm test` (node --test can't strip types on Node 20)
+worker/.test-build/
+
+# Wrangler local dev secrets + state
+worker/.dev.vars
+.wrangler/
+
+# Chat-extract working files (distilled personal content — stays local)
+tools/extract-chats/*.jsonl
+__pycache__/
+tools/extract-chats/*.log
+
+# Schema dumps / full-table snapshots / cleanup action files / local worktrees
+# (contain personal thought content and/or live schema — regenerate locally,
+# never commit).
+backups/
+tools/cleanup/*.jsonl
+.claude/worktrees/

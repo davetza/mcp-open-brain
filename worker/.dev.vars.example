@@ -1,0 +1,9 @@
+# Local dev secrets for `wrangler dev`. Copy to `.dev.vars` (gitignored) and fill
+# from 1Password. In production these are set via `wrangler secret put`, NOT here.
+#
+#   cp .dev.vars.example .dev.vars
+#   # then: op read "op://<vault>/open-brain-mcp/<field>" for each value
+ADMIN_SECRET=""
+SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
+SUPABASE_SERVICE_ROLE_KEY=""
+OPENROUTER_API_KEY=""

@@ -1,0 +1,11 @@
+-- Placeholder for pre-existing remote migration 20260306.
+--
+-- This version was applied to the remote database during the original Open Brain
+-- setup (March 2026), BEFORE this project was under version control. The original
+-- SQL was not preserved when the project was imported into this repo. It is
+-- recorded here only so the Supabase CLI recognises it as already-applied and
+-- `supabase db push` can apply the 2026-07-13 Phase-1 migrations.
+--
+-- Intentionally empty: this file is NEVER executed (the version is already in the
+-- remote schema_migrations history). It does NOT recreate the base schema
+-- (thoughts table, match_thoughts RPC) on a fresh database. See README.

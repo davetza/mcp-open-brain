@@ -1,0 +1,32 @@
+{
+  "name": "open-brain-mcp-worker",
+  "version": "0.1.0",
+  "description": "Cloudflare Worker exposing the Open Brain as an OAuth 2.1 protected MCP server over Supabase pgvector.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "worker:typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "tsc -p tsconfig.json --noEmit false --outDir .test-build",
+    "test": "node --test test/*.mjs",
+    "worker:dev": "wrangler dev",
+    "worker:deploy": "wrangler deploy",
+    "worker:tail": "wrangler tail"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "0.7.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240925.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.6.0",
+    "wrangler": "^3.78.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "FSL-1.1-MIT"
+}
